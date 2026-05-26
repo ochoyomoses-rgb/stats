@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>JAMBIXO Analytics</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:#08140f;
+  color:white;
+  padding:30px;
+}
+
+h1{
+  text-align:center;
+  color:#00ff99;
+  margin-bottom:40px;
+  font-size:2.5rem;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  margin-bottom:40px;
+}
+
+.card{
+  background:#10241b;
+  border-radius:18px;
+  padding:25px;
+  text-align:center;
+  border:1px solid rgba(0,255,153,0.15);
+}
+
+.card h2{
+  color:#00ff99;
+  font-size:1rem;
+  margin-bottom:15px;
+}
+
+.card p{
+  font-size:2.2rem;
+  font-weight:bold;
+}
+
+.latest{
+  background:#10241b;
+  border-radius:20px;
+  padding:25px;
+  border:1px solid rgba(0,255,153,0.15);
+}
+
+.latest h2{
+  margin-bottom:20px;
+  color:#00ff99;
+}
+
+.visit{
+  padding:15px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.visit:last-child{
+  border-bottom:none;
+}
+
+.label{
+  color:#00ff99;
+  font-size:0.9rem;
+}
+
+.small{
+  color:#bdbdbd;
+  font-size:0.85rem;
+  margin-top:5px;
+}
+
+.loading{
+  text-align:center;
+  margin-top:40px;
+  color:#aaa;
+}
+
+.refresh{
+  margin-top:30px;
+  text-align:center;
+}
+
+button{
+  background:#00ff99;
+  color:#04120c;
+  border:none;
+  padding:14px 28px;
+  border-radius:50px;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:1rem;
+}
+
+button:hover{
+  transform:scale(1.03);
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>JAMBIXO Analytics</h1>
+
+<div class="stats">
+
+  <div class="card">
+    <h2>Total Visitors</h2>
+    <p id="visitors">0</p>
+  </div>
+
+  <div class="card">
+    <h2>Active Users</h2>
+    <p id="active">0</p>
+  </div>
+
+  <div class="card">
+    <h2>Page Views</h2>
+    <p id="views">0</p>
+  </div>
+
+</div>
+
+<div class="latest">
+
+  <h2>Latest Visits</h2>
+
+  <div id="latestVisits">
+
+    <div class="loading">
+      Loading visits...
+    </div>
+
+  </div>
+
+</div>
+
+<div class="refresh">
+  <button onclick="loadAnalytics()">
+    Refresh Stats
+  </button>
+</div>
+
+<script>
+
+const WEBSITE = "jambixoapp.onrender.com";
+
+const API = "https://trac-qkti.onrender.com";
+
+async function loadAnalytics(){
+
+  try{
+
+    // VISITORS
+    const visitorsRes = await fetch(
+      `${API}/visitors?website=${WEBSITE}`
+    );
+
+    const visitorsData = await visitorsRes.json();
+
+    document.getElementById("visitors").innerText =
+      visitorsData.total_visitors || 0;
+
+    // ACTIVE
+    const activeRes = await fetch(
+      `${API}/active?website=${WEBSITE}`
+    );
+
+    const activeData = await activeRes.json();
+
+    document.getElementById("active").innerText =
+      activeData.active_users || 0;
+
+    // PAGE VIEWS
+    const viewsRes = await fetch(
+      `${API}/pageviews?website=${WEBSITE}`
+    );
+
+    const viewsData = await viewsRes.json();
+
+    document.getElementById("views").innerText =
+      viewsData.page_views || 0;
+
+    // LATEST VISITS
+    const latestRes = await fetch(
+      `${API}/latest?website=${WEBSITE}`
+    );
+
+    const latestData = await latestRes.json();
+
+    const latestContainer =
+      document.getElementById("latestVisits");
+
+    latestContainer.innerHTML = "";
+
+    if(latestData.length === 0){
+
+      latestContainer.innerHTML = `
+        <div class="loading">
+          No visits yet
+        </div>
+      `;
+
+      return;
+    }
+
+    latestData.forEach(visit => {
+
+      latestContainer.innerHTML += `
+
+        <div class="visit">
+
+          <div>
+            <span class="label">Page:</span>
+            ${visit.page}
+          </div>
+
+          <div class="small">
+            ${visit.created_at}
+          </div>
+
+        </div>
+
+      `;
+
+    });
+
+  }catch(error){
+
+    console.log(error);
+
+  }
+
+}
+
+loadAnalytics();
+
+// AUTO REFRESH EVERY 15 SECONDS
+
+setInterval(loadAnalytics, 15000);
+
+</script>
+
+</body>
+</html>
